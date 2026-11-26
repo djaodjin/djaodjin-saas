@@ -212,6 +212,7 @@ class SearchFilter(BaseSearchFilter):
                 else:
                     fields += tuple([alternate_field])
 
+        search_fields = getattr(view, 'search_fields', [])
         json_field = self.get_json_field(view)
         valid_fields = []
         for field in fields:
@@ -222,29 +223,31 @@ class SearchFilter(BaseSearchFilter):
             if json_field and field_name.startswith('%s__' % json_field):
                 if json_field in model_fields:
                     valid_fields.append(field)
-            elif '__' in field_name:
-                relation, rel_field = field_name.split('__')
-                try:
-                    # check if the field is a relation
-                    rel = queryset.model._meta.get_field(relation).remote_field
-                    if rel:
-                        # if the field doesn't exist the
-                        # call will throw an exception
-                        rel.model._meta.get_field(rel_field)
+            elif field in search_fields:
+                if '__' in field_name:
+                    relation, rel_field = field_name.split('__')
+                    try:
+                        # check if the field is a relation
+                        rel = queryset.model._meta.get_field(
+                            relation).remote_field
+                        if rel:
+                            # if the field doesn't exist the
+                            # call will throw an exception
+                            rel.model._meta.get_field(rel_field)
+                            valid_fields.append(field)
+                    except FieldDoesNotExist:
+                        pass
+                elif field_name in model_fields:
+                    try:
+                        rel = queryset.model._meta.get_field(
+                            field_name).remote_field
+                    except FieldDoesNotExist:
+                        rel = None
+                    if not rel:
+                        # if it is a relation fields (as a result valid),
+                        # we don't want to end-up with a problem later on
+                        # when we are trying `field__icontains=`.
                         valid_fields.append(field)
-                except FieldDoesNotExist:
-                    pass
-            elif field_name in model_fields:
-                try:
-                    rel = queryset.model._meta.get_field(
-                        field_name).remote_field
-                except FieldDoesNotExist:
-                    rel = None
-                if not rel:
-                    # if it is a relation fields (as a result valid),
-                    # we don't want to end-up with a problem later on
-                    # when we are trying `field__icontains=`.
-                    valid_fields.append(field)
 
         return tuple(valid_fields)
 
