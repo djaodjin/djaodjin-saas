@@ -106,8 +106,8 @@ Tested with
 - **Python:** 3.10, **Django:** 4.2 (legacy)
 - **Python:** 3.9, **Django:** 3.2 (legacy)
 
-1.3.3
+1.3.4
 
-  * fixes security issue in search filter
+  * fixes regression introduced in commit 4d31641e (1.3.3)
 
 [previous release notes](changelog)
