@@ -106,9 +106,8 @@ Tested with
 - **Python:** 3.10, **Django:** 4.2 (legacy)
 - **Python:** 3.9, **Django:** 3.2 (legacy)
 
-1.3.2
+1.3.3
 
-  * fixes profile subscriptions page is blank
-  * enables override of report format in renewals command
+  * fixes security issue in search filter
 
 [previous release notes](changelog)
